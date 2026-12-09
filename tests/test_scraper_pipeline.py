@@ -16,6 +16,8 @@ from pc_scraper.reporter import export_all_reports
 from pc_scraper.scrapers.altex import AltexScraper
 from pc_scraper.scrapers.emag import EmagScraper
 from pc_scraper.scrapers.evomag import EvomagScraper
+from pc_scraper.scrapers.forit import ForitScraper
+from pc_scraper.scrapers.vexio import VexioScraper
 from pc_scraper.storage import PriceDatabase
 
 
@@ -284,6 +286,70 @@ class TestRetailerScrapers(unittest.TestCase):
         single = EvomagScraper.parse_page_html(redirect_html)
         self.assertEqual(len(single), 1)
         self.assertEqual(single[0].price_ron, 989.99)
+
+    def test_forit_and_vexio_parsers_and_prebuilt_rejection(self) -> None:
+        forit_html = """
+        <div class="product-grid">
+          <div class="p-card" data-name="AORUS PRIME 5 AP551, AMD Ryzen 7 9800X3D, 32 GB DDR5, SSD 2TB, GeForce RTX 5070 Ti 16GB">
+            <div class="p-title"><a href="/aorus-pc-bp999">AORUS PRIME 5 AP551, AMD Ryzen 7 9800X3D, 32 GB DDR5, SSD 2TB, GeForce RTX 5070 Ti 16GB</a></div>
+            <div class="p-stock p-stock-local">In stoc</div>
+            <div class="p-price">16.999,99<span class="cur"> lei</span></div>
+          </div>
+          <div class="p-card" data-name="Procesor AMD Ryzen 7 9800X3D Tray">
+            <div class="p-title"><a href="/procesor-amd-ryzen-7-9800x3d-tray-bp612469">Procesor AMD Ryzen 7 9800X3D Tray</a></div>
+            <div class="p-stock p-stock-supplier"><span class="dot"></span>Stoc furnizor</div>
+            <div class="p-price-row">
+              <div class="p-price">2.392,33<span class="cur"> lei</span></div>
+              <button class="p-add" data-product='{"id":612469,"title":"Procesor AMD Ryzen 7 9800X3D Tray","price":2392.33,"was":2499.99,"href":"/procesor-amd-ryzen-7-9800x3d-tray-bp612469"}'>Adaugă</button>
+            </div>
+          </div>
+        </div>
+        """
+        forit_listings = ForitScraper.parse_page_html(forit_html)
+        self.assertEqual(len(forit_listings), 2)
+
+        specs, global_excl = load_catalog()
+        cpu_spec = next(s for s in specs if s.id == "cpu-amd-ryzen-7-9800x3d")
+        best, _ = select_best_listing(cpu_spec, forit_listings, global_excl)
+        self.assertIsNotNone(best)
+        assert best is not None
+        self.assertEqual(best.price_ron, 2392.33)
+        self.assertEqual(best.old_price_ron, 2499.99)
+        self.assertTrue(best.in_stock)
+
+        vexio_html = """
+        <article class="product-box">
+          <h2 class="name"><a href="https://www.vexio.ro/procesoare/amd/9800x3d_P12345/">Procesor AMD Ryzen 7 9800X3D</a></h2>
+          <div class="product-price-box">
+            <span class="old-price">2.550,00 lei</span>
+            <span class="price">2.349,99 lei</span>
+          </div>
+          <span class="in-stock">În stoc</span>
+        </article>
+        """
+        vexio_listings = VexioScraper.parse_page_html(vexio_html)
+        self.assertEqual(len(vexio_listings), 1)
+        self.assertEqual(vexio_listings[0].price_ron, 2349.99)
+        self.assertEqual(vexio_listings[0].old_price_ron, 2550.00)
+
+        # Verify Vexio Cloudflare 403 circuit breaker trips after 2 consecutive blocks
+        mock_http = MagicMock()
+        mock_http.get.return_value = HttpResponse(
+            url="https://www.vexio.ro/?s=9800x3d",
+            status_code=403,
+            text="<html><title>Just a moment...</title></html>",
+            headers={},
+            is_blocked=True,
+            block_reason="HTTP 403 access/rate-limit restriction",
+        )
+        v_scraper = VexioScraper(mock_http)
+        self.assertEqual(v_scraper.scrape_component(cpu_spec).status, ScrapeStatus.BLOCKED)
+        self.assertEqual(v_scraper.scrape_component(cpu_spec).status, ScrapeStatus.BLOCKED)
+        self.assertTrue(v_scraper._circuit_open)
+        self.assertEqual(mock_http.get.call_count, 2)
+        # 3rd call skips network immediately
+        self.assertEqual(v_scraper.scrape_component(cpu_spec).status, ScrapeStatus.BLOCKED)
+        self.assertEqual(mock_http.get.call_count, 2)
 
     def test_antibot_block_classification(self) -> None:
         resp = HttpResponse(

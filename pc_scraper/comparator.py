@@ -5,7 +5,7 @@ from typing import Iterable, Optional
 from pc_scraper.models import ComponentComparison, ComponentSpec, SiteOfferComparison
 from pc_scraper.storage import PriceDatabase
 
-DEFAULT_SITES = ("emag", "altex", "evomag")
+DEFAULT_SITES = ("emag", "altex", "evomag", "vexio", "forit")
 
 
 def compute_trend(

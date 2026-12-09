@@ -238,7 +238,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Scrape, compile, and monitor PC component prices across eMAG, Altex, and evoMAG."
+        description="Scrape, compile, and monitor PC component prices across eMAG, Altex, evoMAG, Vexio, and ForIT."
     )
     sub = parser.add_subparsers(dest="command")
 
@@ -248,7 +248,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_scrape.add_argument("--limit", type=int, default=None, help="Max components per category (useful for quick tests).")
     p_scrape.add_argument("--delay", type=float, default=2.0, help="Polite per-domain delay in seconds (default: 2.0).")
     p_scrape.add_argument("--timeout", type=float, default=20.0, help="HTTP request timeout in seconds (default: 20.0).")
-    p_scrape.add_argument("--workers", type=int, default=3, help="Concurrent site workers (default: 3, one per store).")
+    p_scrape.add_argument("--workers", type=int, default=5, help="Concurrent site workers (default: 5, one per store).")
     p_scrape.add_argument("--proxy", type=str, default=None, help="Optional HTTP/HTTPS proxy URL.")
     p_scrape.add_argument("--snapshot-dir", type=str, default=None, help="Optional local folder of saved HTML/JSON pages.")
     p_scrape.add_argument("--quiet", action="store_true", help="Suppress per-item progress lines.")
@@ -302,7 +302,7 @@ def _add_common_args(p: argparse.ArgumentParser) -> None:
         nargs="+",
         choices=list(SCRAPER_REGISTRY.keys()),
         default=list(DEFAULT_SITES),
-        help="Retailers to include (emag, altex, evomag).",
+        help="Retailers to include (emag, altex, evomag, vexio, forit).",
     )
 
 

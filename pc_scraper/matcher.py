@@ -6,7 +6,14 @@ from typing import Iterable, Optional
 
 from pc_scraper.models import ComponentSpec, RawListing
 
-# Hardware capacity & unit equivalence groups so e.g. "1024GB" matches "1TB" on PC Garage
+# Cross-category tokens that indicate a full prebuilt PC rather than a single component
+_CATEGORY_DISQUALIFIERS: dict[str, tuple[str, ...]] = {
+    "cpus": ("ssd", "geforce rtx", "radeon rx", "ddr5-sdram", "ddr4-sdram"),
+    "gpus": ("ryzen", "intel core", "core ultra", "ssd", "ddr5-sdram"),
+    "ram_sticks": ("ryzen", "intel core", "geforce rtx", "radeon rx", "ssd"),
+    "motherboards": ("geforce rtx", "radeon rx", "ssd"),
+    "ssds": ("ryzen", "intel core", "geforce rtx", "radeon rx"),
+}
 _TOKEN_SYNONYMS: dict[str, tuple[str, ...]] = {
     "1tb": ("1tb", "1000gb", "1024gb"),
     "2tb": ("2tb", "2000gb", "2048gb"),
@@ -88,6 +95,10 @@ def score_listing(
 
     for phrase in global_excluded_phrases:
         if _token_present(norm_title, phrase):
+            return 0.0
+
+    for cross_tok in _CATEGORY_DISQUALIFIERS.get(spec.category, ()):
+        if _token_present(norm_title, cross_tok):
             return 0.0
 
     for bad_tok in spec.excluded_tokens:
