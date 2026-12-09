@@ -6,11 +6,10 @@ This repository implements an end-to-end **Python PC Hardware Price Scraper, Cro
 
 ### Core Objectives
 1. **Standardized 50-Component Hardware Catalog**: Track exact retail models across **5 PC part categories** (10 components per category: **CPUs**, **GPUs**, **RAM Sticks**, **Motherboards**, and **SSDs**).
-2. **Multi-Retailer Price Extraction**: Scrape live pricing (in `RON`), promotional strikethrough prices, stock availability, and direct product URLs across **5 Romanian online stores**:
+2. **Multi-Retailer Price Extraction**: Scrape live pricing (in `RON`), promotional strikethrough prices, stock availability, and direct product URLs across **4 active Romanian online stores**:
    - **eMAG** (`https://www.emag.ro/`)
    - **Altex** (`https://altex.ro/home/`)
    - **evoMAG** (`https://www.evomag.ro/`)
-   - **Vexio** (`https://www.vexio.ro/`)
    - **ForIT** (`https://www.forit.ro/`)
 3. **Accurate Product Matching**: Prevent false positives common in PC hardware searches (such as matching prebuilt gaming desktops, laptops, resealed/open-box units, accessories, or adjacent hardware tiers like `RTX 4070 Ti` instead of `RTX 4070 SUPER`).
 4. **Cross-Website Compilation & Historical Price Monitoring**: Persist every scrape run into a local **SQLite** database (`output/prices.db`), identify the cheapest in-stock retailer and maximum cross-store savings per part, and detect exact price drops (`DOWN`) and price increases (`UP`) across runs.
@@ -28,33 +27,32 @@ web_scraping_proiect/
 │   ├── __init__.py
 │   ├── models.py                    # Dataclasses for specs, raw listings, results & comparisons
 │   ├── catalog.py                   # Loads & filters data/components.json by category/limit
-│   ├── http_client.py               # Polite rate-limited HTTP/2 client (httpx -> requests -> urllib)
+│   ├── http_client.py               # Polite rate-limited HTTP/2 client (curl_cffi -> httpx -> requests -> urllib)
 │   ├── html_dom.py                  # Zero-dependency HTML DOM parser built on stdlib html.parser
 │   ├── price_utils.py               # Romanian Lei/RON parser (handles 2.499,99 Lei & <sup>99</sup>)
-│   ├── matcher.py                   # Hardware-aware title normalizer, prebuilt guard & scorer
+│   ├── matcher.py                   # Hardware-aware title normalizer, SKU CAS decoder, prebuilt guard & scorer
 │   ├── scrapers/
-│   │   ├── __init__.py              # Active 5-store SCRAPER_REGISTRY
-│   │   ├── base.py                  # BaseScraper, deduplication, JSON-LD & snapshot loader
+│   │   ├── __init__.py              # Active 4-store SCRAPER_REGISTRY
+│   │   ├── base.py                  # BaseScraper, fallback queries, deduplication, JSON-LD & snapshot/feed loader
 │   │   ├── emag.py                  # eMAG HTML card-item / card-v2 & data-product scraper
-│   │   ├── altex.py                 # Altex HTTP/2 Fenrir v2 catalog search + HTML fallback
+│   │   ├── altex.py                 # Altex curl_cffi TLS/HTTP2 Fenrir v2 catalog search + HTML fallback
 │   │   ├── evomag.py                # evoMAG Nosto Search GraphQL API + HTML card fallback
-│   │   ├── forit.py                 # ForIT splash-skip warmup + /cauta/ .p-card scraper
-│   │   └── vexio.py                 # Vexio .product-box parser + Cloudflare 403 circuit breaker
+│   │   └── forit.py                 # ForIT splash-skip warmup + /cauta/ .p-card scraper
 │   ├── storage.py                   # SQLite schema & queries for runs and historical price deltas
 │   ├── comparator.py                # Cross-store ranking & run-over-run price trend calculator
 │   └── reporter.py                  # CSV, JSON, HTML dashboard & console summary generators
 ├── tests/
 │   └── test_scraper_pipeline.py     # Unit & integration tests covering all parsers, DB & exports
 ├── main.py                          # CLI entry point (scrape, report, history, list, demo)
-├── requirements.txt                 # Python dependencies (httpx[http2], requests, beautifulsoup4)
+├── requirements.txt                 # Python dependencies (curl_cffi, httpx[http2], requests)
 ├── README.md                        # Quick-start usage guide
 └── PROJECT_SUMMARY.md               # Repository scope & chronological development log
 ```
 
 ### Data Pipeline Flow
 1. **Catalog Load (`catalog.py`)**: Reads the 50 component definitions from `data/components.json`.
-2. **Concurrent Polite Scraping (`main.py`, `http_client.py`, `scrapers/`)**: Runs up to 5 concurrent store workers (one per retailer domain) while enforcing sequential per-domain polite delays (`2.0s` + random jitter).
-3. **Validation & Scoring (`matcher.py`)**: Normalizes diacritics, whitespace, units (`1TB` ↔ `1000GB`/`1024GB`, `32GB` ↔ `2x16GB`), rejects prebuilt PCs and wrong model variants, enforces minimum price floors, and selects the best in-stock offer per store.
+2. **Concurrent Polite Scraping (`main.py`, `http_client.py`, `scrapers/`)**: Runs up to 4 concurrent store workers (one per active retailer domain) while enforcing sequential per-domain polite delays (`2.0s` + random jitter).
+3. **Validation & Scoring (`matcher.py`, `scrapers/base.py`)**: Normalizes diacritics, whitespace, units (`1TB` ↔ `1000GB`/`1024GB`, `32GB` ↔ `2x16GB`), decodes RAM SKU CAS latency tokens, retries `fallback_queries` (or local `{site}_feed` files) when a primary query yields no valid match, rejects prebuilt PCs and wrong model variants, enforces `min_price_ron` / `max_price_ron` bounds, and selects the best in-stock offer per store.
 4. **Historical Persistence (`storage.py`)**: Records a new `scrape_runs` entry and inserts all `price_observations` into `output/prices.db`.
 5. **Comparison & Reporting (`comparator.py`, `reporter.py`)**: Compares current prices against previous runs and historical lows/highs, then writes `latest_comparison.csv`, `price_changes.csv`, `latest_comparison.json`, and `report.html`.
 
@@ -83,19 +81,39 @@ web_scraping_proiect/
   - Inspected Altex's live Next.js `/cauta/` payload and updated `AltexScraper` to query Altex's live Fenrir v2 catalog search route (`https://fenrir.altex.ro/v2/catalog/search/{query}?size=24`) directly over HTTP/2 while excluding resealed items (`filter_resealed`).
   - Inspected evoMAG's webpack search bundle (`20.nosto-search.js`), added `post_json()` to `PoliteHttpClient`, and updated `EvomagScraper` to query evoMAG's live Nosto Search GraphQL API (`POST https://search.nosto.com/v1/graphql`, `accountId: "evomag-prod"`) while filtering out resealed items (`is_resealed`).
 
-### Phase 4: Expansion to 5 Retailers (`ForIT` & `Vexio`) & Prebuilt-PC Guards
+### Phase 4: Expansion to `ForIT`, Prebuilt-PC Guards & Initial `Vexio` Integration
 - **Added ForIT (`forit.py`)**:
   - Discovered ForIT's seasonal campaign splash redirect and added a one-time `/?_skip_splash=1` session warmup.
   - Built parser for ForIT's `/cauta/?q=...` server-rendered `.p-card` grids (`data-product` JSON attributes, `.p-price`, and `.p-stock` availability classes).
 - **Enhanced Prebuilt Desktop Filtering (`matcher.py`, `components.json`)**:
   - Added global exclusions (`midi tower`, `mini tower`, `full tower`, `windows 11`, `windows 10`, `free dos`, `no os`) plus cross-category component disqualifiers (e.g., rejecting listings containing `ssd` or `geforce rtx` during a `cpus` search) so prebuilt gaming systems never pollute individual part prices.
-- **Added Vexio (`vexio.py`)**:
-  - Confirmed live automated requests to `vexio.ro` encounter a Cloudflare Turnstile challenge (`HTTP 403`, *"Just a moment..."*).
-  - Implemented `VexioScraper` with `.product-box` HTML and JSON-LD parsers (supporting user-saved `--snapshot-dir` HTML pages) alongside a fail-fast circuit breaker that avoids stalling 50-item runs when Cloudflare blocks automated traffic, in strict compliance with anti-bot boundaries.
+- **Initial Vexio Prototype (`vexio.py`, later removed in Phase 7)**:
+  - Confirmed live automated requests to `vexio.ro` encounter a permanent Cloudflare Turnstile challenge (`HTTP 403`, *"Just a moment..."*), so `VexioScraper` was prototyped with a fail-fast circuit breaker and `--snapshot-dir` fallback before being dropped completely in Phase 7.
 
-### Phase 5: Automated Testing & Live End-to-End Verification
-- **Unit & Integration Tests**: Expanded `tests/test_scraper_pipeline.py` to **11 test cases** covering catalog integrity (50 items), Romanian HTML/JSON price parsing, hardware variant & prebuilt filtering, `1024GB`/`1TB` synonyms, all 5 store parsers, circuit breakers, and multi-run SQLite price-change exports — all passing.
-- **Live 5-Store Verification**: Verified live scraping across all 5 stores (`python main.py scrape --categories cpus --limit 2`), confirming live RON prices on **eMAG**, **Altex**, **evoMAG**, and **ForIT**, stock-aware cheapest-retailer selection, clean `BLOCKED` reporting on **Vexio**, and real-time price-change detection between runs.
+### Phase 5: Initial Automated Testing & End-to-End Verification
+- **Unit & Integration Tests**: Built the initial suite in `tests/test_scraper_pipeline.py` covering catalog integrity (50 items), Romanian HTML/JSON price parsing, hardware variant & prebuilt filtering, `1024GB`/`1TB` synonyms, store parsers, circuit breakers, and multi-run SQLite price-change exports.
+- **Live Verification**: Verified live scraping across active stores (**eMAG**, **Altex**, **evoMAG**, and **ForIT**), confirming live RON prices, stock-aware cheapest-retailer selection, and real-time price-change detection between runs.
+
+### Phase 6: Technical Audit & Core Reliability Fixes (`P1`–`P8`)
+- **Architectural & Risk Audit**: Identified and documented 8 engineering issues (`P1`–`P8`) across parsers, DOM extraction, matching guardrails, HTTP transport, historical trend aggregation, and documentation encoding.
+- **Parser & DOM Hardening (`emag.py`, `html_dom.py`)**:
+  - Filtered `/resigilate/` open-box URLs and prioritized structured `data-product` JSON prices over lower `"de la ..."` marketplace promo banners on eMAG.
+  - Added `find_innermost_price_node()` in `html_dom.py` to avoid matching outer wrappers, strikethrough old prices, or monthly installment (`rate`) text.
+- **Matcher & Spec Guardrails (`models.py`, `matcher.py`)**: Added optional `max_price_ron` ceilings, stronger RAM/Motherboard prebuilt disqualifiers, laptop model prefix guards, and strict CPU `box`/`tray` token handling.
+- **HTTP & Fallback Robustness (`http_client.py`, `altex.py`)**: Preserved per-domain cookie scoping during session sync, closed underlying HTTP sessions cleanly, allowed benign `g-recaptcha` widgets inside valid product grids, distinguished Cloudflare Turnstile `HTTP 503` challenges from plain `503` maintenance responses, and added `/cauta/` HTML fallback when Altex Fenrir API calls time out.
+- **Clean Historical Trends & Documentation (`storage.py`, `comparator.py`, `README.md`)**: Excluded out-of-stock (`in_stock=False`) and `BLOCKED` rows from `historical_low_ron`, `historical_high_ron`, and `best_trend`, and converted `README.md` from UTF-16 LE BOM to clean UTF-8.
+
+### Phase 7: Akamai TLS Impersonation (`curl_cffi`), `NOT_FOUND` Reduction, Catalog Refresh & `Vexio` Removal
+- **Akamai Chrome TLS/HTTP2 Impersonation (`http_client.py`, `requirements.txt`, `altex.py`)**:
+  - Added `curl_cffi` (`Chrome` TLS/HTTP2 impersonation) as the primary transport in `PoliteHttpClient` ahead of `httpx[http2]`, unblocking `altex.ro` and `fenrir.altex.ro` (`HTTP 200`).
+  - Added `HTTP 429` exponential backoff with `Retry-After` handling and an `AltexScraper` `HTTP 403` circuit breaker.
+- **Reducing `NOT_FOUND` & Catalog Modernization (`scrapers/base.py`, `matcher.py`, `data/components.json`)**:
+  - Added multi-query `fallback_queries` orchestration and optional `{site}_feed.csv` / `{site}_feed.json` offline feed loading in `BaseScraper`.
+  - Added SKU CAS latency decoding (Corsair/Kingston/G.Skill part codes) and `diagnose_rejection()` diagnostics in `matcher.py`.
+  - Refreshed `data/components.json` to actively stocked models (e.g., `RTX 50xx` / `RX 9070` GPUs), added fallback queries, and calibrated `min_price_ron` / `max_price_ron` bounds.
+- **Complete `Vexio` Removal & 18-Test Verification**:
+  - Removed `pc_scraper/scrapers/vexio.py` and all `vexio` references across `pc_scraper/`, `main.py`, `data/components.json`, `README.md`, `PROJECT_SUMMARY.md`, and `tests/test_scraper_pipeline.py`, standardizing on **4 active stores** (`--workers 4`).
+  - Expanded and verified `tests/test_scraper_pipeline.py` to **18 passing unit & integration tests** alongside regenerated 4-store reports.
 
 ---
 
@@ -104,7 +122,6 @@ web_scraping_proiect/
 | Retailer | Base URL | Extraction Mechanism | Live Automated Status |
 | :--- | :--- | :--- | :--- |
 | **eMAG** | `https://www.emag.ro/` | SSR HTML (`.card-item` / `.card-v2` / `data-product`) | Working (`HTTP 200`) |
-| **Altex** | `https://altex.ro/home/` | HTTP/2 cookie warmup + Fenrir v2 JSON (`/v2/catalog/search/{q}`) | Working (`HTTP 200`) |
+| **Altex** | `https://altex.ro/home/` | `curl_cffi` Chrome TLS/HTTP2 warmup + Fenrir v2 JSON (`/v2/catalog/search/{q}`) + HTML fallback | Working (`HTTP 200`) |
 | **evoMAG** | `https://www.evomag.ro/` | Nosto Search GraphQL API (`evomag-prod`) + HTML fallback | Working (`HTTP 200`) |
 | **ForIT** | `https://www.forit.ro/` | `/?_skip_splash=1` warmup + SSR HTML (`/cauta/?q=` `.p-card`) | Working (`HTTP 200`) |
-| **Vexio** | `https://www.vexio.ro/` | `.product-box` HTML / JSON-LD (`--snapshot-dir` supported) | Gated by Cloudflare (`HTTP 403` fast-skip) |

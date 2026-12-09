@@ -96,13 +96,24 @@ class PriceDatabase:
             )
             return int(cur.lastrowid)
 
-    def finish_run(self, run_id: int, finished_at: Optional[str] = None) -> None:
+    def finish_run(
+        self,
+        run_id: int,
+        finished_at: Optional[str] = None,
+        notes: Optional[str] = None,
+    ) -> None:
         ts = finished_at or utc_now_iso()
         with self._connect() as conn:
-            conn.execute(
-                "UPDATE scrape_runs SET finished_at = ? WHERE run_id = ?",
-                (ts, run_id),
-            )
+            if notes is not None:
+                conn.execute(
+                    "UPDATE scrape_runs SET finished_at = ?, notes = ? WHERE run_id = ?",
+                    (ts, notes, run_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE scrape_runs SET finished_at = ? WHERE run_id = ?",
+                    (ts, run_id),
+                )
 
     def save_results(
         self,
@@ -191,37 +202,87 @@ class PriceDatabase:
                     """
                 ).fetchall()
 
-            stats_rows = conn.execute(
-                """
-                SELECT component_id, site,
-                       MIN(price_ron) AS min_price,
-                       MAX(price_ron) AS max_price
-                FROM price_observations
-                WHERE price_ron IS NOT NULL AND status = 'ok'
-                GROUP BY component_id, site
-                """
-            ).fetchall()
+            if run_id is not None:
+                stats_rows = conn.execute(
+                    """
+                    SELECT component_id, site,
+                           MIN(price_ron) AS min_price,
+                           MAX(price_ron) AS max_price
+                    FROM price_observations
+                    WHERE price_ron IS NOT NULL
+                      AND status = 'ok'
+                      AND COALESCE(in_stock, 1) = 1
+                      AND run_id <= ?
+                    GROUP BY component_id, site
+                    """,
+                    (run_id,),
+                ).fetchall()
+                history_rows = conn.execute(
+                    """
+                    SELECT component_id, site, id, price_ron, observed_at, run_id
+                    FROM (
+                        SELECT component_id, site, id, price_ron, observed_at, run_id,
+                               ROW_NUMBER() OVER (
+                                   PARTITION BY component_id, site
+                                   ORDER BY id DESC
+                               ) AS rn
+                        FROM price_observations
+                        WHERE price_ron IS NOT NULL
+                          AND status = 'ok'
+                          AND COALESCE(in_stock, 1) = 1
+                          AND run_id <= ?
+                    ) ranked
+                    WHERE rn <= 2
+                    ORDER BY component_id, site, id DESC
+                    """,
+                    (run_id,),
+                ).fetchall()
+            else:
+                stats_rows = conn.execute(
+                    """
+                    SELECT component_id, site,
+                           MIN(price_ron) AS min_price,
+                           MAX(price_ron) AS max_price
+                    FROM price_observations
+                    WHERE price_ron IS NOT NULL
+                      AND status = 'ok'
+                      AND COALESCE(in_stock, 1) = 1
+                    GROUP BY component_id, site
+                    """
+                ).fetchall()
+                history_rows = conn.execute(
+                    """
+                    SELECT component_id, site, id, price_ron, observed_at, run_id
+                    FROM (
+                        SELECT component_id, site, id, price_ron, observed_at, run_id,
+                               ROW_NUMBER() OVER (
+                                   PARTITION BY component_id, site
+                                   ORDER BY id DESC
+                               ) AS rn
+                        FROM price_observations
+                        WHERE price_ron IS NOT NULL
+                          AND status = 'ok'
+                          AND COALESCE(in_stock, 1) = 1
+                    ) ranked
+                    WHERE rn <= 2
+                    ORDER BY component_id, site, id DESC
+                    """
+                ).fetchall()
+
             stats_map = {
                 (r["component_id"], r["site"]): (r["min_price"], r["max_price"])
                 for r in stats_rows
             }
+            history_by_key: dict[tuple[str, str], list[sqlite3.Row]] = {}
+            for hr in history_rows:
+                history_by_key.setdefault((hr["component_id"], hr["site"]), []).append(hr)
 
             for row in latest_rows:
                 key = (row["component_id"], row["site"])
-                prev_row = conn.execute(
-                    """
-                    SELECT price_ron, observed_at, run_id
-                    FROM price_observations
-                    WHERE component_id = ?
-                      AND site = ?
-                      AND id < ?
-                      AND price_ron IS NOT NULL
-                      AND status = 'ok'
-                    ORDER BY id DESC
-                    LIMIT 1
-                    """,
-                    (row["component_id"], row["site"], row["id"]),
-                ).fetchone()
+                prev_row = next(
+                    (hr for hr in history_by_key.get(key, ()) if hr["id"] < row["id"]),
+                    None,
+                )
 
                 min_p, max_p = stats_map.get(key, (None, None))
                 snapshot[key] = {

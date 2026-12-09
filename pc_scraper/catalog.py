@@ -46,6 +46,8 @@ def load_catalog(
                 search_query=item["search_query"],
                 required_tokens=list(item.get("required_tokens", [])),
                 excluded_tokens=list(item.get("excluded_tokens", [])),
+                preferred_tokens=list(item.get("preferred_tokens", [])),
+                fallback_queries=list(item.get("fallback_queries", [])),
                 min_price_ron=float(item.get("min_price_ron", 0.0)),
                 max_price_ron=(
                     float(item["max_price_ron"])

@@ -20,6 +20,8 @@ class ComponentSpec:
     search_query: str
     required_tokens: list[str] = field(default_factory=list)
     excluded_tokens: list[str] = field(default_factory=list)
+    preferred_tokens: list[str] = field(default_factory=list)
+    fallback_queries: list[str] = field(default_factory=list)
     min_price_ron: float = 0.0
     max_price_ron: Optional[float] = None
 

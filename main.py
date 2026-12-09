@@ -48,21 +48,7 @@ def cmd_scrape(args: argparse.Namespace) -> int:
         return 1
 
     sites = [s.lower() for s in args.sites]
-    http_client = PoliteHttpClient(
-        delay_seconds=args.delay,
-        timeout_seconds=args.timeout,
-        proxy_url=args.proxy,
-    )
     snapshot_dir = Path(args.snapshot_dir) if args.snapshot_dir else None
-
-    scrapers: list[BaseScraper] = [
-        SCRAPER_REGISTRY[site](
-            http_client=http_client,
-            global_excluded_phrases=global_excluded,
-            snapshot_dir=snapshot_dir,
-        )
-        for site in sites
-    ]
 
     db = PriceDatabase(Path(args.db))
     run_id = db.start_run(
@@ -71,33 +57,61 @@ def cmd_scrape(args: argparse.Namespace) -> int:
         notes="CLI scrape run",
     )
 
-    print(
-        f"Starting scrape run #{run_id}: {len(specs)} components across {', '.join(sites)} "
-        f"(per-domain delay: {args.delay:.1f}s | transport: {http_client.backend_name})..."
-    )
-    if "altex" in sites and not http_client.supports_http2:
-        print(
-            "  [tip] HTTP/2 is not active yet. Run `python -m pip install -r requirements.txt` "
-            "to enable `httpx[http2]`, which helps prevent Akamai HTTP/1.1 read timeouts on Altex."
-        )
-
     all_results: list[ScrapeResult] = []
-    max_workers = max(1, min(args.workers, len(scrapers)))
-    if max_workers == 1:
-        for sc in scrapers:
-            all_results.extend(_scrape_site_batch(sc, specs, verbose=not args.quiet))
-    else:
-        # Parallelize across different websites while keeping strict polite sequential delay per domain
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = {
-                pool.submit(_scrape_site_batch, sc, specs, not args.quiet): sc.site_name
-                for sc in scrapers
-            }
-            for fut in concurrent.futures.as_completed(futures):
-                all_results.extend(fut.result())
+    interrupted = False
+    error_note: Optional[str] = None
+    try:
+        with PoliteHttpClient(
+            delay_seconds=args.delay,
+            timeout_seconds=args.timeout,
+            proxy_url=args.proxy,
+        ) as http_client:
+            scrapers: list[BaseScraper] = [
+                SCRAPER_REGISTRY[site](
+                    http_client=http_client,
+                    global_excluded_phrases=global_excluded,
+                    snapshot_dir=snapshot_dir,
+                )
+                for site in sites
+            ]
 
-    db.save_results(run_id, all_results)
-    db.finish_run(run_id)
+            print(
+                f"Starting scrape run #{run_id}: {len(specs)} components across {', '.join(sites)} "
+                f"(per-domain delay: {args.delay:.1f}s | transport: {http_client.backend_name})..."
+            )
+            if "altex" in sites and not http_client.supports_http2:
+                print(
+                    "  [tip] HTTP/2 is not active yet. Run `python -m pip install -r requirements.txt` "
+                    "to enable `httpx[http2]`, which helps prevent Akamai HTTP/1.1 read timeouts on Altex."
+                )
+
+            max_workers = max(1, min(args.workers, len(scrapers)))
+            if max_workers == 1:
+                for sc in scrapers:
+                    all_results.extend(_scrape_site_batch(sc, specs, verbose=not args.quiet))
+            else:
+                # Parallelize across different websites while keeping strict polite sequential delay per domain
+                with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+                    futures = {
+                        pool.submit(_scrape_site_batch, sc, specs, not args.quiet): sc.site_name
+                        for sc in scrapers
+                    }
+                    for fut in concurrent.futures.as_completed(futures):
+                        all_results.extend(fut.result())
+    except KeyboardInterrupt:
+        interrupted = True
+        error_note = "CLI scrape run interrupted by user"
+    except Exception as exc:
+        error_note = f"CLI scrape run aborted: {type(exc).__name__}: {exc}"
+        raise
+    finally:
+        if all_results:
+            db.save_results(run_id, all_results)
+        db.finish_run(run_id, notes=error_note)
+
+    if interrupted:
+        print("\nScrape run interrupted; partial progress saved.", file=sys.stderr)
+        return 130
 
     comparisons = build_comparisons(db, specs=specs, sites=sites)
     print_console_summary(comparisons, sites=sites)
@@ -238,7 +252,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Scrape, compile, and monitor PC component prices across eMAG, Altex, evoMAG, Vexio, and ForIT."
+        description="Scrape, compile, and monitor PC component prices across eMAG, Altex, evoMAG, and ForIT."
     )
     sub = parser.add_subparsers(dest="command")
 
@@ -248,7 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_scrape.add_argument("--limit", type=int, default=None, help="Max components per category (useful for quick tests).")
     p_scrape.add_argument("--delay", type=float, default=2.0, help="Polite per-domain delay in seconds (default: 2.0).")
     p_scrape.add_argument("--timeout", type=float, default=20.0, help="HTTP request timeout in seconds (default: 20.0).")
-    p_scrape.add_argument("--workers", type=int, default=5, help="Concurrent site workers (default: 5, one per store).")
+    p_scrape.add_argument("--workers", type=int, default=4, help="Concurrent site workers (default: 4, one per store).")
     p_scrape.add_argument("--proxy", type=str, default=None, help="Optional HTTP/HTTPS proxy URL.")
     p_scrape.add_argument("--snapshot-dir", type=str, default=None, help="Optional local folder of saved HTML/JSON pages.")
     p_scrape.add_argument("--quiet", action="store_true", help="Suppress per-item progress lines.")
@@ -302,7 +316,7 @@ def _add_common_args(p: argparse.ArgumentParser) -> None:
         nargs="+",
         choices=list(SCRAPER_REGISTRY.keys()),
         default=list(DEFAULT_SITES),
-        help="Retailers to include (emag, altex, evomag, vexio, forit).",
+        help="Retailers to include (emag, altex, evomag, forit).",
     )
 
 

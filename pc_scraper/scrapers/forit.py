@@ -210,13 +210,20 @@ class ForitScraper(BaseScraper):
             old_price = None
         if not title or price is None:
             return None
+        stock_node = card.find(class_="p-stock")
+        card_lower = card.text().lower()
+        in_stock = True
+        if stock_node is not None and "p-stock-out" in stock_node.classes:
+            in_stock = False
+        elif any(bad in card_lower for bad in ("stoc epuizat", "indisponibil", "lipsa stoc")):
+            in_stock = False
         return RawListing(
             site=cls.site_name,
             title=title,
             price_ron=price,
             old_price_ron=old_price,
             url=url,
-            in_stock=True,
+            in_stock=in_stock,
         )
 
     @classmethod

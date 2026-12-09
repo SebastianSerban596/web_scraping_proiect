@@ -15,7 +15,6 @@ SITE_LABELS = {
     "emag": "eMAG",
     "altex": "Altex",
     "evomag": "evoMAG",
-    "vexio": "Vexio",
     "forit": "ForIT",
 }
 
@@ -23,7 +22,7 @@ SITE_LABELS = {
 def export_all_reports(
     comparisons: list[ComponentComparison],
     out_dir: Path,
-    sites: Iterable[str] = ("emag", "altex", "evomag", "vexio", "forit"),
+    sites: Iterable[str] = ("emag", "altex", "evomag", "forit"),
 ) -> dict[str, Path]:
     """Write CSV comparison, CSV price-change alerts, JSON summary, and interactive HTML dashboard."""
     out_dir = Path(out_dir)
@@ -276,7 +275,9 @@ def export_html_dashboard(
             f"</tr>"
         )
 
-    cat_buttons = ["<button class='filter-btn active' data-cat='all'>All (50)</button>"]
+    cat_buttons = [
+        f"<button class='filter-btn active' data-cat='all'>All ({len(comparisons)})</button>"
+    ]
     seen_cats: dict[str, int] = {}
     for c in comparisons:
         seen_cats[c.category] = seen_cats.get(c.category, 0) + 1
@@ -292,7 +293,7 @@ def export_html_dashboard(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC Component Price Comparison &amp; Monitor (eMAG, Altex, evoMAG, Vexio, ForIT)</title>
+<title>PC Component Price Comparison &amp; Monitor (eMAG, Altex, evoMAG, ForIT)</title>
 <style>
   :root {{
     --bg: #0f172a;
@@ -405,7 +406,7 @@ def export_html_dashboard(
 <body>
   <h1>PC Component Price Comparison &amp; Change Monitor</h1>
   <div class="subtitle">
-    Compiled across <strong>eMAG.ro</strong>, <strong>Altex.ro</strong>, <strong>evoMAG.ro</strong>, <strong>Vexio.ro</strong> &amp; <strong>ForIT.ro</strong> &bull;
+    Compiled across <strong>eMAG.ro</strong>, <strong>Altex.ro</strong>, <strong>evoMAG.ro</strong> &amp; <strong>ForIT.ro</strong> &bull;
     Generated at {html.escape(str(summary["generated_at"]))}
   </div>
 

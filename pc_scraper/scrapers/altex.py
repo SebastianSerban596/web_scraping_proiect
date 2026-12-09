@@ -57,7 +57,9 @@ class AltexScraper(BaseScraper):
         super().__init__(http_client, global_excluded_phrases, snapshot_dir)
         self._warmed_up = False
         self._consecutive_tarpits = 0
+        self._consecutive_blocks = 0
         self._circuit_open = False
+        self._last_block_reason: Optional[str] = None
 
     def build_search_url(self, query: str) -> str:
         encoded = urllib.parse.quote(query.strip())
@@ -107,7 +109,7 @@ class AltexScraper(BaseScraper):
             return (
                 [],
                 ScrapeStatus.BLOCKED,
-                f"Skipped after repeated timeouts ({self._tarpit_message()})",
+                f"Skipped after repeated blocks ({self._last_block_reason or self._tarpit_message()})",
             )
 
         self._warmup_session_once()
@@ -115,6 +117,7 @@ class AltexScraper(BaseScraper):
 
         # Attempt 1: Altex Fenrir v2 catalog search JSON endpoint (`/v2/catalog/search/{query}`)
         api_url = self.build_api_url(spec.search_query)
+        api_blocked_reason: Optional[str] = None
         try:
             api_resp = self.http.get(
                 api_url,
@@ -128,8 +131,9 @@ class AltexScraper(BaseScraper):
             )
             self._consecutive_tarpits = 0
             if api_resp.is_blocked:
-                return [], ScrapeStatus.BLOCKED, api_resp.block_reason
-            if api_resp.status_code == 200:
+                api_blocked_reason = api_resp.block_reason
+            elif api_resp.status_code == 200:
+                self._consecutive_blocks = 0
                 payload = api_resp.json()
                 listings = self.parse_fenrir_json(payload)
                 return listings, ScrapeStatus.OK, None
@@ -138,7 +142,8 @@ class AltexScraper(BaseScraper):
                 self._consecutive_tarpits += 1
                 if self._consecutive_tarpits >= self.max_consecutive_tarpits:
                     self._circuit_open = True
-                return [], ScrapeStatus.BLOCKED, self._tarpit_message()
+                    self._last_block_reason = self._tarpit_message()
+                    return [], ScrapeStatus.BLOCKED, self._tarpit_message()
 
         # Attempt 2: Frontend HTML search page fallback
         try:
@@ -153,14 +158,26 @@ class AltexScraper(BaseScraper):
                 self._consecutive_tarpits += 1
                 if self._consecutive_tarpits >= self.max_consecutive_tarpits:
                     self._circuit_open = True
+                    self._last_block_reason = self._tarpit_message()
                 return [], ScrapeStatus.BLOCKED, self._tarpit_message()
             return [], ScrapeStatus.ERROR, f"{type(exc).__name__}: {exc}"
 
         if html_resp.is_blocked:
-            return [], ScrapeStatus.BLOCKED, html_resp.block_reason
+            self._consecutive_blocks += 1
+            self._last_block_reason = html_resp.block_reason or api_blocked_reason
+            if self._consecutive_blocks >= self.max_consecutive_tarpits:
+                self._circuit_open = True
+            return [], ScrapeStatus.BLOCKED, self._last_block_reason
         if html_resp.status_code != 200:
+            if api_blocked_reason:
+                self._consecutive_blocks += 1
+                self._last_block_reason = api_blocked_reason
+                if self._consecutive_blocks >= self.max_consecutive_tarpits:
+                    self._circuit_open = True
+                return [], ScrapeStatus.BLOCKED, api_blocked_reason
             return [], ScrapeStatus.ERROR, f"HTTP {html_resp.status_code}"
 
+        self._consecutive_blocks = 0
         listings = self.parse_search_html(html_resp.text)
         return listings, ScrapeStatus.OK, None
 
@@ -309,10 +326,7 @@ class AltexScraper(BaseScraper):
         )
         price = price_node.extract_price() if price_node is not None else None
         if price is None:
-            lei_node = card.find(
-                tag=("span", "div", "p"),
-                predicate=lambda n: "lei" in n.text().lower() and any(ch.isdigit() for ch in n.text()),
-            )
+            lei_node = card.find_innermost_price_node(("lei", "ron"))
             if lei_node is not None:
                 price = lei_node.extract_price()
 

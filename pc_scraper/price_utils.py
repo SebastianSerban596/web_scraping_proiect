@@ -13,6 +13,13 @@ _SUP_DECIMALS_RE = re.compile(
     re.IGNORECASE,
 )
 _TAG_RE = re.compile(r"<[^>]+>")
+_PERCENT_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*%")
+_INSTALLMENT_RE = re.compile(
+    r"\b\d+\s*rate\b(?:\s*(?:lunare|fara\s+dobanda|egale|de|a|x|cu))*\s*(?:\d[\d.,]*\s*(?:lei|ron)\b)?",
+    re.IGNORECASE,
+)
+_CURRENCY_LABEL_RE = re.compile(r"\b(?:lei|ron)\b", re.IGNORECASE)
+_CURRENCY_BOUND_RE = re.compile(r"(\d[\d.,]*\d|\d+)\s*(?:lei|ron)\b", re.IGNORECASE)
 
 
 def parse_html_price(raw_html: str) -> Optional[float]:
@@ -42,19 +49,36 @@ def parse_ron_price(value: Any) -> Optional[float]:
     text = text.replace("\xa0", " ").replace("\u202f", " ")
     text = re.sub(r"(\d)\s+(\d{3}\b)", r"\1.\2", text)
 
+    # Strip percentages ("TVA 19%") and installment prefixes ("12 rate de 208,33 Lei")
+    # when a plausible price remains in the string.
+    cleaned = _PERCENT_RE.sub(" ", text)
+    cleaned = _INSTALLMENT_RE.sub(" ", cleaned)
+    if any(ch.isdigit() for ch in cleaned):
+        text = cleaned
+
+    has_currency_label = bool(_CURRENCY_LABEL_RE.search(text))
+
+    # Prefer numbers directly preceding explicit "lei"/"ron" currency markers
+    if has_currency_label:
+        bound_matches = _CURRENCY_BOUND_RE.findall(text)
+        for token in bound_matches:
+            parsed = _parse_number_token(token, has_currency_label=True)
+            if parsed is not None and parsed > 0:
+                return round(parsed, 2)
+
     matches = _PRICE_TOKEN_RE.findall(text)
     if not matches:
         return None
 
     # Pick the first plausible price token
     for token in matches:
-        parsed = _parse_number_token(token)
+        parsed = _parse_number_token(token, has_currency_label=has_currency_label)
         if parsed is not None and parsed > 0:
             return round(parsed, 2)
     return None
 
 
-def _parse_number_token(token: str) -> Optional[float]:
+def _parse_number_token(token: str, has_currency_label: bool = False) -> Optional[float]:
     token = token.strip(".,")
     if not token:
         return None
@@ -90,9 +114,13 @@ def _parse_number_token(token: str) -> Optional[float]:
             if len(frac_part) in (1, 2):
                 # Decimal dot (JSON / schema.org): 2499.99
                 return float(token)
-            if len(frac_part) == 3 and 1 <= len(int_part) <= 3:
-                # Romanian thousands dot without decimals: 2.499 Lei -> 2499.0
-                return float(int_part + frac_part)
+            if len(frac_part) == 3:
+                if 1 <= len(int_part) <= 2 or has_currency_label:
+                    # Romanian thousands dot without decimals: 2.499 Lei -> 2499.0
+                    return float(int_part + frac_part)
+                if len(int_part) == 3:
+                    # 3-decimal numeric string without currency label (e.g. "459.990") -> 459.99
+                    return float(token)
             return float(token)
 
         return float(token)

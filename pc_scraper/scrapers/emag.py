@@ -95,22 +95,33 @@ class EmagScraper(BaseScraper):
         if url:
             url = urllib.parse.urljoin(cls.base_url, url)
 
+        if "/resigilate/" in url.lower() or "card-resealed" in card.classes:
+            return None
+
         # 2. Extract Active Price & Old Price
         price: Optional[float] = None
+        price_text = ""
         price_node = card.find(class_="product-new-price")
         if price_node is not None:
             price = price_node.extract_price()
+            price_text = price_node.text().lower()
 
-        # Fallback: data-product JSON attribute on card-item
+        # Always inspect data-product JSON so "de la ..." resealed sub-offers cannot lower primary price
         data_product_raw = card.get("data-product")
-        if price is None and data_product_raw:
+        dp_price: Optional[float] = None
+        if data_product_raw:
             try:
                 dp = json.loads(data_product_raw)
-                price = parse_ron_price(dp.get("price"))
+                dp_price = parse_ron_price(dp.get("price"))
                 if not title and dp.get("product_name"):
                     title = str(dp["product_name"]).strip()
             except json.JSONDecodeError:
                 pass
+
+        if price is None:
+            price = dp_price
+        elif "de la" in price_text and dp_price is not None and dp_price >= price:
+            price = dp_price
 
         old_price: Optional[float] = None
         old_node = card.find(class_=("product-old-price", "rrp-lp30d-content", "pricing-old"))

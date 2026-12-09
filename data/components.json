@@ -1,7 +1,7 @@
 {
   "metadata": {
     "currency": "RON",
-    "sites": ["emag", "altex", "evomag", "vexio", "forit"],
+    "sites": ["emag", "altex", "evomag", "forit"],
     "global_excluded_phrases": [
       "sistem pc",
       "sistem desktop",
@@ -14,13 +14,16 @@
       "midi tower",
       "mini tower",
       "full tower",
-      "windows 11",
-      "windows 10",
+      "windows 11 home",
+      "windows 11 pro",
+      "windows 10 home",
+      "windows 10 pro",
       "free dos",
       "freedos",
       "no os",
-      "laptop",
-      "notebook",
+      "laptop gaming",
+      "notebook gaming",
+      "ultrabook",
       "macbook",
       "all-in-one",
       "resigilat",
@@ -44,7 +47,8 @@
       "search_query": "AMD Ryzen 7 9800X3D",
       "required_tokens": ["ryzen 7", "9800x3d"],
       "excluded_tokens": ["7800x3d", "9950x3d", "bundle", "kit upgrade"],
-      "min_price_ron": 1500
+      "min_price_ron": 1500,
+      "max_price_ron": 6000
     },
     {
       "id": "cpu-amd-ryzen-7-7800x3d",
@@ -53,7 +57,8 @@
       "search_query": "AMD Ryzen 7 7800X3D",
       "required_tokens": ["ryzen 7", "7800x3d"],
       "excluded_tokens": ["9800x3d", "5800x3d", "bundle", "kit upgrade"],
-      "min_price_ron": 1200
+      "min_price_ron": 1200,
+      "max_price_ron": 5500
     },
     {
       "id": "cpu-amd-ryzen-9-9950x",
@@ -62,7 +67,8 @@
       "search_query": "AMD Ryzen 9 9950X",
       "required_tokens": ["ryzen 9", "9950x"],
       "excluded_tokens": ["9950x3d", "7950x", "bundle", "kit upgrade"],
-      "min_price_ron": 2000
+      "min_price_ron": 2000,
+      "max_price_ron": 8000
     },
     {
       "id": "cpu-amd-ryzen-5-9600x",
@@ -71,7 +77,8 @@
       "search_query": "AMD Ryzen 5 9600X",
       "required_tokens": ["ryzen 5", "9600x"],
       "excluded_tokens": ["7600x", "5600x", "bundle", "kit upgrade"],
-      "min_price_ron": 800
+      "min_price_ron": 800,
+      "max_price_ron": 4500
     },
     {
       "id": "cpu-amd-ryzen-5-7600x",
@@ -80,7 +87,8 @@
       "search_query": "AMD Ryzen 5 7600X",
       "required_tokens": ["ryzen 5", "7600x"],
       "excluded_tokens": ["7600x3d", "9600x", "5600x", "bundle", "kit upgrade"],
-      "min_price_ron": 650
+      "min_price_ron": 650,
+      "max_price_ron": 4000
     },
     {
       "id": "cpu-amd-ryzen-5-5600x",
@@ -89,7 +97,8 @@
       "search_query": "AMD Ryzen 5 5600X",
       "required_tokens": ["ryzen 5", "5600x"],
       "excluded_tokens": ["5600xt", "5600x3d", "7600x", "bundle", "kit upgrade"],
-      "min_price_ron": 400
+      "min_price_ron": 400,
+      "max_price_ron": 3000
     },
     {
       "id": "cpu-intel-core-ultra-9-285k",
@@ -98,7 +107,8 @@
       "search_query": "Intel Core Ultra 9 285K",
       "required_tokens": ["ultra 9", "285k"],
       "excluded_tokens": ["bundle", "kit upgrade"],
-      "min_price_ron": 2000
+      "min_price_ron": 2000,
+      "max_price_ron": 8000
     },
     {
       "id": "cpu-intel-core-ultra-7-265k",
@@ -107,7 +117,8 @@
       "search_query": "Intel Core Ultra 7 265K",
       "required_tokens": ["ultra 7", "265k"],
       "excluded_tokens": ["265kf", "bundle", "kit upgrade"],
-      "min_price_ron": 1300
+      "min_price_ron": 1300,
+      "max_price_ron": 6000
     },
     {
       "id": "cpu-intel-core-i7-14700k",
@@ -116,7 +127,8 @@
       "search_query": "Intel Core i7 14700K",
       "required_tokens": ["14700k"],
       "excluded_tokens": ["14700kf", "13700k", "bundle", "kit upgrade"],
-      "min_price_ron": 1200
+      "min_price_ron": 1200,
+      "max_price_ron": 5500
     },
     {
       "id": "cpu-intel-core-i5-14600k",
@@ -125,189 +137,240 @@
       "search_query": "Intel Core i5 14600K",
       "required_tokens": ["14600k"],
       "excluded_tokens": ["14600kf", "13600k", "bundle", "kit upgrade"],
-      "min_price_ron": 800
+      "min_price_ron": 800,
+      "max_price_ron": 4500
     },
 
     {
-      "id": "gpu-asus-rog-strix-rtx-4090-oc-24gb",
+      "id": "gpu-nvidia-geforce-rtx-5080-16gb",
       "category": "gpus",
-      "name": "ASUS ROG Strix GeForce RTX 4090 OC 24GB",
-      "search_query": "ASUS ROG Strix RTX 4090 24GB",
-      "required_tokens": ["asus", "strix", "4090", "24gb"],
-      "excluded_tokens": ["4080", "5090"],
-      "min_price_ron": 7000
+      "name": "GeForce RTX 5080 16GB",
+      "search_query": "RTX 5080 16GB",
+      "fallback_queries": ["GeForce RTX 5080"],
+      "required_tokens": ["rtx", "5080", "16gb"],
+      "excluded_tokens": ["5070", "5090", "4080"],
+      "min_price_ron": 4500,
+      "max_price_ron": 25000
     },
     {
-      "id": "gpu-msi-gaming-x-slim-rtx-4080-super-16gb",
+      "id": "gpu-nvidia-geforce-rtx-5070-ti-16gb",
       "category": "gpus",
-      "name": "MSI Gaming X Slim GeForce RTX 4080 SUPER 16GB",
-      "search_query": "MSI Gaming X Slim RTX 4080 SUPER 16GB",
-      "required_tokens": ["msi", "slim", "4080", "super", "16gb"],
-      "excluded_tokens": ["4070"],
-      "min_price_ron": 4000
+      "name": "GeForce RTX 5070 Ti 16GB",
+      "search_query": "RTX 5070 Ti 16GB",
+      "fallback_queries": ["GeForce RTX 5070 Ti"],
+      "required_tokens": ["rtx", "5070", "ti", "16gb"],
+      "excluded_tokens": ["5080", "12gb"],
+      "min_price_ron": 3500,
+      "max_price_ron": 18000
     },
     {
-      "id": "gpu-gigabyte-windforce-oc-rtx-4070-super-12gb",
+      "id": "gpu-nvidia-geforce-rtx-5070-12gb",
       "category": "gpus",
-      "name": "Gigabyte Windforce OC GeForce RTX 4070 SUPER 12GB",
-      "search_query": "Gigabyte Windforce OC RTX 4070 SUPER 12GB",
-      "required_tokens": ["gigabyte", "windforce", "4070", "super", "12gb"],
-      "excluded_tokens": ["4070 ti", "16gb"],
-      "min_price_ron": 2200
+      "name": "GeForce RTX 5070 12GB",
+      "search_query": "RTX 5070 12GB",
+      "fallback_queries": ["GeForce RTX 5070"],
+      "required_tokens": ["rtx", "5070", "12gb"],
+      "excluded_tokens": ["5070 ti", "5070ti", "16gb"],
+      "min_price_ron": 2400,
+      "max_price_ron": 14000
     },
     {
       "id": "gpu-asus-dual-rtx-4070-super-evo-oc-12gb",
       "category": "gpus",
       "name": "ASUS Dual GeForce RTX 4070 SUPER EVO OC 12GB",
       "search_query": "ASUS Dual RTX 4070 SUPER EVO OC 12GB",
+      "fallback_queries": ["ASUS RTX 4070 SUPER 12GB", "RTX 4070 SUPER 12GB"],
       "required_tokens": ["asus", "dual", "4070", "super", "12gb"],
       "excluded_tokens": ["4070 ti", "16gb"],
-      "min_price_ron": 2200
+      "min_price_ron": 2200,
+      "max_price_ron": 12000
     },
     {
-      "id": "gpu-gigabyte-gaming-oc-rtx-4060-ti-16gb",
+      "id": "gpu-nvidia-geforce-rtx-5060-ti-16gb",
       "category": "gpus",
-      "name": "Gigabyte Gaming OC GeForce RTX 4060 Ti 16GB",
-      "search_query": "Gigabyte Gaming OC RTX 4060 Ti 16GB",
-      "required_tokens": ["gigabyte", "gaming", "4060", "ti", "16gb"],
-      "excluded_tokens": ["8gb", "4070"],
-      "min_price_ron": 1700
+      "name": "GeForce RTX 5060 Ti 16GB",
+      "search_query": "RTX 5060 Ti 16GB",
+      "fallback_queries": ["GeForce RTX 5060 Ti"],
+      "required_tokens": ["rtx", "5060", "ti", "16gb"],
+      "excluded_tokens": ["8gb", "5070"],
+      "min_price_ron": 1800,
+      "max_price_ron": 10000
     },
     {
-      "id": "gpu-msi-ventus-2x-black-oc-rtx-4060-8gb",
+      "id": "gpu-nvidia-geforce-rtx-5060-8gb",
       "category": "gpus",
-      "name": "MSI Ventus 2X Black OC GeForce RTX 4060 8GB",
-      "search_query": "MSI Ventus 2X Black OC RTX 4060 8GB",
-      "required_tokens": ["msi", "ventus", "4060", "8gb"],
-      "excluded_tokens": ["4060 ti", "4060ti", "16gb"],
-      "min_price_ron": 1100
+      "name": "GeForce RTX 5060 8GB",
+      "search_query": "RTX 5060 8GB",
+      "fallback_queries": ["GeForce RTX 5060"],
+      "required_tokens": ["rtx", "5060", "8gb"],
+      "excluded_tokens": ["5060 ti", "5060ti", "16gb"],
+      "min_price_ron": 1200,
+      "max_price_ron": 8000
     },
     {
-      "id": "gpu-sapphire-nitro-plus-rx-7900-xtx-24gb",
+      "id": "gpu-nvidia-geforce-rtx-4060-8gb",
       "category": "gpus",
-      "name": "Sapphire Nitro+ Radeon RX 7900 XTX 24GB",
-      "search_query": "Sapphire Nitro+ RX 7900 XTX 24GB",
-      "required_tokens": ["sapphire", "nitro", "7900", "xtx", "24gb"],
-      "excluded_tokens": ["7900 xt ", "7900 gre"],
-      "min_price_ron": 3800
+      "name": "GeForce RTX 4060 8GB",
+      "search_query": "GeForce RTX 4060 8GB",
+      "fallback_queries": ["RTX 4060 8GB"],
+      "required_tokens": ["rtx", "4060", "8gb"],
+      "excluded_tokens": ["4060 ti", "4060ti", "16gb", "5060"],
+      "min_price_ron": 1100,
+      "max_price_ron": 8000
     },
     {
-      "id": "gpu-powercolor-hellhound-rx-7900-gre-16gb",
+      "id": "gpu-amd-radeon-rx-9070-xt-16gb",
       "category": "gpus",
-      "name": "PowerColor Hellhound Radeon RX 7900 GRE 16GB",
-      "search_query": "PowerColor Hellhound RX 7900 GRE 16GB",
-      "required_tokens": ["powercolor", "hellhound", "7900", "gre", "16gb"],
-      "excluded_tokens": ["7900 xt", "7900 xtx"],
-      "min_price_ron": 2200
+      "name": "AMD Radeon RX 9070 XT 16GB",
+      "search_query": "Radeon RX 9070 XT 16GB",
+      "fallback_queries": ["RX 9070 XT"],
+      "required_tokens": ["rx", "9070", "xt", "16gb"],
+      "excluded_tokens": ["9060", "7800", "7900"],
+      "min_price_ron": 2800,
+      "max_price_ron": 15000
     },
     {
-      "id": "gpu-sapphire-pulse-rx-7800-xt-16gb",
+      "id": "gpu-amd-radeon-rx-9070-16gb",
       "category": "gpus",
-      "name": "Sapphire Pulse Radeon RX 7800 XT 16GB",
-      "search_query": "Sapphire Pulse RX 7800 XT 16GB",
-      "required_tokens": ["sapphire", "pulse", "7800", "xt", "16gb"],
-      "excluded_tokens": ["7700", "7900"],
-      "min_price_ron": 1900
+      "name": "AMD Radeon RX 9070 16GB",
+      "search_query": "Radeon RX 9070 16GB",
+      "fallback_queries": ["RX 9070 16GB"],
+      "required_tokens": ["rx", "9070", "16gb"],
+      "excluded_tokens": ["9070 xt", "9070xt", "9060"],
+      "min_price_ron": 2400,
+      "max_price_ron": 14000
     },
     {
       "id": "gpu-xfx-speedster-swft-210-rx-7600-8gb",
       "category": "gpus",
       "name": "XFX Speedster SWFT 210 Radeon RX 7600 8GB",
       "search_query": "XFX SWFT 210 RX 7600 8GB",
+      "fallback_queries": ["XFX RX 7600 8GB"],
       "required_tokens": ["xfx", "7600", "8gb"],
       "excluded_tokens": ["7600 xt", "7600xt", "16gb"],
-      "min_price_ron": 950
+      "min_price_ron": 950,
+      "max_price_ron": 6000
     },
 
     {
       "id": "ram-corsair-vengeance-32gb-ddr5-6000-cl30",
       "category": "ram_sticks",
       "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
-      "search_query": "Corsair Vengeance 32GB DDR5 6000 CL30",
-      "required_tokens": ["corsair", "vengeance", "32gb", "ddr5", "6000", "cl30"],
-      "excluded_tokens": ["rgb", "64gb", "48gb", "ddr4"],
-      "min_price_ron": 350
+      "search_query": "Corsair Vengeance 32GB DDR5 6000",
+      "fallback_queries": ["Corsair Vengeance 32GB DDR5"],
+      "required_tokens": ["corsair", "vengeance", "32gb", "ddr5", "6000"],
+      "preferred_tokens": ["cl30"],
+      "excluded_tokens": ["rgb", "64gb", "48gb", "ddr4", "1x16gb", "cl36", "cl40"],
+      "min_price_ron": 350,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-corsair-vengeance-rgb-32gb-ddr5-6000-cl36",
       "category": "ram_sticks",
       "name": "Corsair Vengeance RGB 32GB (2x16GB) DDR5-6000 CL36",
-      "search_query": "Corsair Vengeance RGB 32GB DDR5 6000 CL36",
-      "required_tokens": ["corsair", "vengeance", "rgb", "32gb", "ddr5", "6000", "cl36"],
-      "excluded_tokens": ["64gb", "48gb", "ddr4", "cl30"],
-      "min_price_ron": 350
+      "search_query": "Corsair Vengeance RGB 32GB DDR5 6000",
+      "fallback_queries": ["Corsair Vengeance RGB 32GB DDR5"],
+      "required_tokens": ["corsair", "vengeance", "rgb", "32gb", "ddr5", "6000"],
+      "preferred_tokens": ["cl36"],
+      "excluded_tokens": ["64gb", "48gb", "ddr4", "cl30", "1x16gb"],
+      "min_price_ron": 350,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-gskill-trident-z5-neo-rgb-32gb-ddr5-6000-cl30",
       "category": "ram_sticks",
       "name": "G.Skill Trident Z5 Neo RGB 32GB (2x16GB) DDR5-6000 CL30",
-      "search_query": "G.Skill Trident Z5 Neo RGB 32GB DDR5 6000 CL30",
-      "required_tokens": ["trident", "z5", "neo", "rgb", "32gb", "6000", "cl30"],
-      "excluded_tokens": ["64gb", "48gb", "cl36", "cl32"],
-      "min_price_ron": 400
+      "search_query": "G.Skill Trident Z5 Neo RGB 32GB DDR5 6000",
+      "fallback_queries": ["G.Skill Trident Z5 Neo 32GB"],
+      "required_tokens": ["trident", "z5", "neo", "rgb", "32gb", "6000"],
+      "preferred_tokens": ["cl30"],
+      "excluded_tokens": ["64gb", "48gb", "cl36", "cl32", "1x16gb"],
+      "min_price_ron": 400,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-gskill-flare-x5-32gb-ddr5-6000-cl30",
       "category": "ram_sticks",
       "name": "G.Skill Flare X5 32GB (2x16GB) DDR5-6000 CL30",
-      "search_query": "G.Skill Flare X5 32GB DDR5 6000 CL30",
-      "required_tokens": ["flare", "x5", "32gb", "6000", "cl30"],
-      "excluded_tokens": ["64gb", "48gb", "cl36", "cl32"],
-      "min_price_ron": 350
+      "search_query": "G.Skill Flare X5 32GB DDR5 6000",
+      "fallback_queries": ["G.Skill Flare X5 32GB"],
+      "required_tokens": ["flare", "x5", "32gb", "6000"],
+      "preferred_tokens": ["cl30"],
+      "excluded_tokens": ["64gb", "48gb", "cl36", "cl32", "1x16gb"],
+      "min_price_ron": 350,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-kingston-fury-beast-32gb-ddr5-6000-cl30",
       "category": "ram_sticks",
       "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
-      "search_query": "Kingston FURY Beast 32GB DDR5 6000 CL30",
-      "required_tokens": ["kingston", "fury", "beast", "32gb", "ddr5", "6000", "cl30"],
+      "search_query": "Kingston FURY Beast 32GB DDR5 6000",
+      "fallback_queries": ["Kingston Fury Beast 32GB DDR5"],
+      "required_tokens": ["kingston", "fury", "beast", "32gb", "ddr5", "6000"],
+      "preferred_tokens": ["cl30"],
       "excluded_tokens": ["64gb", "16gb single", "1x16gb", "cl36", "cl40"],
-      "min_price_ron": 350
+      "min_price_ron": 350,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-teamgroup-t-create-expert-32gb-ddr5-6000-cl30",
       "category": "ram_sticks",
       "name": "TEAMGROUP T-Create Expert 32GB (2x16GB) DDR5-6000 CL30",
-      "search_query": "Teamgroup T-Create Expert 32GB DDR5 6000 CL30",
-      "required_tokens": ["create", "expert", "32gb", "ddr5", "6000", "cl30"],
-      "excluded_tokens": ["64gb", "48gb", "cl38"],
-      "min_price_ron": 350
+      "search_query": "Teamgroup T-Create Expert 32GB DDR5 6000",
+      "fallback_queries": ["T-Create Expert 32GB DDR5"],
+      "required_tokens": ["create", "expert", "32gb", "ddr5", "6000"],
+      "preferred_tokens": ["cl30"],
+      "excluded_tokens": ["64gb", "48gb", "cl38", "1x16gb"],
+      "min_price_ron": 350,
+      "max_price_ron": 5000
     },
     {
       "id": "ram-crucial-pro-32gb-ddr5-5600-cl46",
       "category": "ram_sticks",
       "name": "Crucial Pro 32GB (2x16GB) DDR5-5600 CL46",
       "search_query": "Crucial Pro 32GB DDR5 5600",
+      "fallback_queries": ["Crucial Pro 32GB DDR5"],
       "required_tokens": ["crucial", "pro", "32gb", "ddr5", "5600"],
-      "excluded_tokens": ["64gb", "48gb", "6000", "sodimm", "so-dimm"],
-      "min_price_ron": 300
+      "preferred_tokens": ["cl46"],
+      "excluded_tokens": ["64gb", "48gb", "6000", "sodimm", "so-dimm", "1x16gb"],
+      "min_price_ron": 300,
+      "max_price_ron": 4500
     },
     {
       "id": "ram-corsair-dominator-titanium-rgb-64gb-ddr5-6600-cl32",
       "category": "ram_sticks",
       "name": "Corsair Dominator Titanium RGB 64GB (2x32GB) DDR5-6600 CL32",
-      "search_query": "Corsair Dominator Titanium 64GB DDR5 6600 CL32",
-      "required_tokens": ["corsair", "dominator", "titanium", "64gb", "6600", "cl32"],
-      "excluded_tokens": ["32gb", "48gb", "96gb"],
-      "min_price_ron": 900
+      "search_query": "Corsair Dominator Titanium 64GB DDR5 6600",
+      "fallback_queries": ["Corsair Dominator Titanium 64GB"],
+      "required_tokens": ["corsair", "dominator", "titanium", "64gb", "6600"],
+      "preferred_tokens": ["cl32"],
+      "excluded_tokens": ["32gb", "48gb", "96gb", "1x32gb"],
+      "min_price_ron": 900,
+      "max_price_ron": 6500
     },
     {
       "id": "ram-corsair-vengeance-lpx-32gb-ddr4-3200-cl16",
       "category": "ram_sticks",
       "name": "Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200 CL16",
-      "search_query": "Corsair Vengeance LPX 32GB DDR4 3200 CL16",
+      "search_query": "Corsair Vengeance LPX 32GB DDR4 3200",
+      "fallback_queries": ["Corsair Vengeance LPX 32GB"],
       "required_tokens": ["corsair", "vengeance", "lpx", "32gb", "ddr4", "3200"],
-      "excluded_tokens": ["ddr5", "64gb", "3600", "sodimm"],
-      "min_price_ron": 200
+      "preferred_tokens": ["cl16"],
+      "excluded_tokens": ["ddr5", "64gb", "3600", "sodimm", "1x16gb"],
+      "min_price_ron": 200,
+      "max_price_ron": 4500
     },
     {
       "id": "ram-gskill-ripjaws-v-16gb-ddr4-3600-cl18",
       "category": "ram_sticks",
       "name": "G.Skill Ripjaws V 16GB (2x8GB) DDR4-3600 CL18",
-      "search_query": "G.Skill Ripjaws V 16GB DDR4 3600 CL18",
+      "search_query": "G.Skill Ripjaws V 16GB DDR4 3600",
+      "fallback_queries": ["G.Skill Ripjaws V 16GB"],
       "required_tokens": ["ripjaws", "16gb", "ddr4", "3600"],
-      "excluded_tokens": ["32gb", "64gb", "ddr5", "3200"],
-      "min_price_ron": 130
+      "preferred_tokens": ["cl18"],
+      "excluded_tokens": ["32gb", "64gb", "ddr5", "3200", "1x8gb"],
+      "min_price_ron": 130,
+      "max_price_ron": 4000
     },
 
     {
@@ -315,9 +378,11 @@
       "category": "motherboards",
       "name": "MSI MAG B650 Tomahawk WiFi",
       "search_query": "MSI MAG B650 Tomahawk WiFi",
+      "fallback_queries": ["MSI B650 Tomahawk"],
       "required_tokens": ["msi", "b650", "tomahawk", "wifi"],
       "excluded_tokens": ["b650e", "b650m", "x670", "x870", "b850", "bundle", "kit"],
-      "min_price_ron": 700
+      "min_price_ron": 700,
+      "max_price_ron": 5000
     },
     {
       "id": "mb-asus-tuf-gaming-b650-plus-wifi",
@@ -326,25 +391,31 @@
       "search_query": "ASUS TUF Gaming B650-PLUS WiFi",
       "required_tokens": ["asus", "tuf", "b650-plus", "wifi"],
       "excluded_tokens": ["b650m-plus", "b650e", "x670", "b850", "bundle", "kit"],
-      "min_price_ron": 650
+      "min_price_ron": 650,
+      "max_price_ron": 5000
     },
     {
       "id": "mb-gigabyte-b650-aorus-elite-ax",
       "category": "motherboards",
       "name": "Gigabyte B650 AORUS Elite AX",
       "search_query": "Gigabyte B650 AORUS Elite AX",
+      "fallback_queries": ["Gigabyte B650 AORUS Elite"],
       "required_tokens": ["gigabyte", "b650", "aorus", "elite", "ax"],
       "excluded_tokens": ["b650m", "b650e", "ice", "bundle", "kit"],
-      "min_price_ron": 700
+      "min_price_ron": 700,
+      "max_price_ron": 5000
     },
     {
       "id": "mb-asrock-b650m-pro-rs-wifi",
       "category": "motherboards",
       "name": "ASRock B650M Pro RS WiFi",
       "search_query": "ASRock B650M Pro RS WiFi",
-      "required_tokens": ["asrock", "b650m", "pro", "rs", "wifi"],
+      "fallback_queries": ["ASRock B650M Pro RS"],
+      "required_tokens": ["asrock", "b650m", "pro", "rs"],
+      "preferred_tokens": ["wifi"],
       "excluded_tokens": ["b850", "b650 pro rs", "bundle", "kit"],
-      "min_price_ron": 550
+      "min_price_ron": 550,
+      "max_price_ron": 5000
     },
     {
       "id": "mb-asus-rog-strix-x870e-e-gaming-wifi",
@@ -353,7 +424,8 @@
       "search_query": "ASUS ROG Strix X870E-E Gaming WiFi",
       "required_tokens": ["asus", "strix", "x870e-e"],
       "excluded_tokens": ["x870-f", "x870-a", "x870-i", "x670e", "bundle", "kit"],
-      "min_price_ron": 1800
+      "min_price_ron": 1800,
+      "max_price_ron": 9000
     },
     {
       "id": "mb-msi-mag-x870-tomahawk-wifi",
@@ -362,7 +434,8 @@
       "search_query": "MSI MAG X870 Tomahawk WiFi",
       "required_tokens": ["msi", "x870", "tomahawk"],
       "excluded_tokens": ["x870e", "x670e", "b650", "bundle", "kit"],
-      "min_price_ron": 1100
+      "min_price_ron": 1100,
+      "max_price_ron": 6000
     },
     {
       "id": "mb-asus-prime-z890-p-wifi",
@@ -371,7 +444,8 @@
       "search_query": "ASUS Prime Z890-P WiFi",
       "required_tokens": ["asus", "prime", "z890-p", "wifi"],
       "excluded_tokens": ["z890m", "z790", "bundle", "kit"],
-      "min_price_ron": 900
+      "min_price_ron": 900,
+      "max_price_ron": 5500
     },
     {
       "id": "mb-msi-pro-z790-a-max-wifi",
@@ -380,7 +454,8 @@
       "search_query": "MSI PRO Z790-A MAX WiFi",
       "required_tokens": ["msi", "z790-a", "max", "wifi"],
       "excluded_tokens": ["z790-p", "z790-s", "bundle", "kit"],
-      "min_price_ron": 900
+      "min_price_ron": 900,
+      "max_price_ron": 5500
     },
     {
       "id": "mb-gigabyte-z790-aorus-elite-ax",
@@ -389,7 +464,8 @@
       "search_query": "Gigabyte Z790 AORUS Elite AX",
       "required_tokens": ["gigabyte", "z790", "aorus", "elite", "ax"],
       "excluded_tokens": ["z790m", "ddr4", "ice", "bundle", "kit"],
-      "min_price_ron": 900
+      "min_price_ron": 900,
+      "max_price_ron": 5500
     },
     {
       "id": "mb-msi-b550-a-pro",
@@ -398,98 +474,119 @@
       "search_query": "MSI B550-A PRO",
       "required_tokens": ["msi", "b550-a", "pro"],
       "excluded_tokens": ["b550m-a", "b550m", "b650", "bundle", "kit"],
-      "min_price_ron": 350
+      "min_price_ron": 350,
+      "max_price_ron": 4000
     },
 
     {
       "id": "ssd-samsung-990-pro-2tb",
       "category": "ssds",
       "name": "Samsung 990 PRO 2TB PCIe 4.0 NVMe M.2",
-      "search_query": "Samsung 990 PRO 2TB NVMe M.2",
+      "search_query": "Samsung 990 PRO 2TB",
+      "fallback_queries": ["Samsung 990 PRO"],
       "required_tokens": ["samsung", "990", "pro", "2tb"],
       "excluded_tokens": ["1tb", "4tb", "500gb", "990 evo", "980 pro"],
-      "min_price_ron": 550
+      "min_price_ron": 550,
+      "max_price_ron": 5500
     },
     {
       "id": "ssd-wd-black-sn850x-2tb",
       "category": "ssds",
       "name": "WD_BLACK SN850X 2TB PCIe 4.0 NVMe M.2",
-      "search_query": "WD Black SN850X 2TB NVMe M.2",
+      "search_query": "WD Black SN850X 2TB",
+      "fallback_queries": ["WD SN850X"],
       "required_tokens": ["sn850x", "2tb"],
       "excluded_tokens": ["1tb", "4tb", "500gb", "sn770", "sn850p"],
-      "min_price_ron": 550
+      "min_price_ron": 550,
+      "max_price_ron": 5500
     },
     {
       "id": "ssd-crucial-t500-2tb",
       "category": "ssds",
       "name": "Crucial T500 2TB PCIe 4.0 NVMe M.2",
-      "search_query": "Crucial T500 2TB NVMe M.2",
+      "search_query": "Crucial T500 2TB",
+      "fallback_queries": ["Crucial T500"],
       "required_tokens": ["crucial", "t500", "2tb"],
       "excluded_tokens": ["1tb", "4tb", "500gb", "t700", "t705"],
-      "min_price_ron": 500
+      "min_price_ron": 500,
+      "max_price_ron": 5500
     },
     {
       "id": "ssd-kingston-kc3000-1tb",
       "category": "ssds",
       "name": "Kingston KC3000 1TB PCIe 4.0 NVMe M.2",
-      "search_query": "Kingston KC3000 1TB NVMe M.2",
+      "search_query": "Kingston KC3000 1TB",
+      "fallback_queries": ["Kingston KC3000"],
       "required_tokens": ["kingston", "kc3000", "1tb"],
       "excluded_tokens": ["2tb", "4tb", "512gb", "500gb", "2048gb"],
-      "min_price_ron": 300
+      "min_price_ron": 300,
+      "max_price_ron": 4500
     },
     {
       "id": "ssd-lexar-nm790-2tb",
       "category": "ssds",
       "name": "Lexar NM790 2TB PCIe 4.0 NVMe M.2",
-      "search_query": "Lexar NM790 2TB NVMe M.2",
+      "search_query": "Lexar NM790 2TB",
+      "fallback_queries": ["Lexar NM790"],
       "required_tokens": ["lexar", "nm790", "2tb"],
       "excluded_tokens": ["1tb", "4tb", "512gb", "500gb"],
-      "min_price_ron": 450
+      "min_price_ron": 450,
+      "max_price_ron": 5500
     },
     {
-      "id": "ssd-solidigm-p44-pro-1tb",
+      "id": "ssd-kingston-fury-renegade-1tb",
       "category": "ssds",
-      "name": "Solidigm P44 Pro 1TB PCIe 4.0 NVMe M.2",
-      "search_query": "Solidigm P44 Pro 1TB NVMe M.2",
-      "required_tokens": ["solidigm", "p44", "pro", "1tb"],
-      "excluded_tokens": ["2tb", "512gb", "500gb", "p41"],
-      "min_price_ron": 300
+      "name": "Kingston FURY Renegade 1TB PCIe 4.0 NVMe M.2",
+      "search_query": "Kingston Fury Renegade 1TB",
+      "fallback_queries": ["Kingston Fury Renegade"],
+      "required_tokens": ["kingston", "renegade", "1tb"],
+      "excluded_tokens": ["2tb", "4tb", "500gb", "512gb", "2048gb"],
+      "min_price_ron": 300,
+      "max_price_ron": 4500
     },
     {
       "id": "ssd-crucial-p3-plus-1tb",
       "category": "ssds",
       "name": "Crucial P3 Plus 1TB PCIe 4.0 NVMe M.2",
-      "search_query": "Crucial P3 Plus 1TB NVMe M.2",
+      "search_query": "Crucial P3 Plus 1TB",
+      "fallback_queries": ["Crucial P3 Plus"],
       "required_tokens": ["crucial", "p3", "plus", "1tb"],
       "excluded_tokens": ["2tb", "4tb", "500gb", "512gb"],
-      "min_price_ron": 200
+      "min_price_ron": 200,
+      "max_price_ron": 4500
     },
     {
-      "id": "ssd-kingston-nv2-1tb",
+      "id": "ssd-kingston-nv3-1tb",
       "category": "ssds",
-      "name": "Kingston NV2 1TB PCIe 4.0 NVMe M.2",
-      "search_query": "Kingston NV2 1TB NVMe M.2",
-      "required_tokens": ["kingston", "nv2", "1tb"],
-      "excluded_tokens": ["2tb", "4tb", "500gb", "250gb", "nv3"],
-      "min_price_ron": 180
+      "name": "Kingston NV3 1TB PCIe 4.0 NVMe M.2",
+      "search_query": "Kingston NV3 1TB",
+      "fallback_queries": ["Kingston NV3"],
+      "required_tokens": ["kingston", "nv3", "1tb"],
+      "excluded_tokens": ["2tb", "4tb", "500gb", "250gb", "nv2"],
+      "min_price_ron": 180,
+      "max_price_ron": 4500
     },
     {
       "id": "ssd-crucial-t700-2tb",
       "category": "ssds",
       "name": "Crucial T700 2TB PCIe 5.0 NVMe M.2",
-      "search_query": "Crucial T700 2TB NVMe M.2",
+      "search_query": "Crucial T700 2TB",
+      "fallback_queries": ["Crucial T700"],
       "required_tokens": ["crucial", "t700", "2tb"],
       "excluded_tokens": ["1tb", "4tb", "t500", "t705"],
-      "min_price_ron": 800
+      "min_price_ron": 800,
+      "max_price_ron": 6500
     },
     {
       "id": "ssd-samsung-870-evo-1tb",
       "category": "ssds",
       "name": "Samsung 870 EVO 1TB 2.5\" SATA",
-      "search_query": "Samsung 870 EVO 1TB SATA",
+      "search_query": "Samsung 870 EVO 1TB",
+      "fallback_queries": ["Samsung 870 EVO"],
       "required_tokens": ["samsung", "870", "evo", "1tb"],
       "excluded_tokens": ["2tb", "4tb", "500gb", "250gb", "870 qvo", "970 evo"],
-      "min_price_ron": 250
+      "min_price_ron": 250,
+      "max_price_ron": 4500
     }
   ]
 }

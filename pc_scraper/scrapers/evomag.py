@@ -161,7 +161,9 @@ class EvomagScraper(BaseScraper):
                     "indisponibil",
                     "lipsa stoc",
                     "nu este in stoc",
+                    "nu este în stoc",
                     "nu mai face parte",
+                    "out of stock",
                 )
             ):
                 in_stock = False
@@ -258,14 +260,7 @@ class EvomagScraper(BaseScraper):
                 predicate=lambda n: any("npi_price" in c or "price" in c for c in n.classes)
             )
             if price_area is not None:
-                lei_el = price_area.find(
-                    tag=("span", "div", "p"),
-                    predicate=lambda n: (
-                        "old" not in " ".join(n.classes).lower()
-                        and any(w in n.text().lower() for w in ("lei", "ron"))
-                        and any(ch.isdigit() for ch in n.text())
-                    ),
-                )
+                lei_el = price_area.find_innermost_price_node(("lei", "ron"))
                 price = (lei_el or price_area).extract_price()
 
         old_price: Optional[float] = None

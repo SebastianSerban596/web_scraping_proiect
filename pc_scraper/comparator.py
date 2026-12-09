@@ -5,7 +5,7 @@ from typing import Iterable, Optional
 from pc_scraper.models import ComponentComparison, ComponentSpec, SiteOfferComparison
 from pc_scraper.storage import PriceDatabase
 
-DEFAULT_SITES = ("emag", "altex", "evomag", "vexio", "forit")
+DEFAULT_SITES = ("emag", "altex", "evomag", "forit")
 
 
 def compute_trend(
@@ -45,7 +45,8 @@ def build_comparisons(
         offers: dict[str, SiteOfferComparison] = {}
         in_stock_prices: list[tuple[str, float]] = []
         any_valid_prices: list[tuple[str, float]] = []
-        prev_prices: list[float] = []
+        in_stock_prev_prices: list[float] = []
+        any_valid_prev_prices: list[float] = []
 
         for site in site_list:
             entry = snapshot.get((spec.id, site))
@@ -90,10 +91,12 @@ def build_comparisons(
 
             if curr_price is not None and row["status"] == "ok":
                 any_valid_prices.append((site, curr_price))
+                if prev_price is not None:
+                    any_valid_prev_prices.append(prev_price)
                 if in_stock is not False:
                     in_stock_prices.append((site, curr_price))
-            if prev_price is not None:
-                prev_prices.append(prev_price)
+                    if prev_price is not None:
+                        in_stock_prev_prices.append(prev_price)
 
         # Rank cheapest / most expensive across retailers (preferring in-stock listings)
         pool = in_stock_prices if in_stock_prices else any_valid_prices
@@ -117,7 +120,8 @@ def build_comparisons(
                 savings_ron = 0.0
                 savings_pct = 0.0
 
-        best_prev = min(prev_prices) if prev_prices else None
+        prev_pool = in_stock_prev_prices if in_stock_prices else any_valid_prev_prices
+        best_prev = min(prev_pool) if prev_pool else None
         best_diff_ron, best_diff_pct, best_trend = compute_trend(lowest_price, best_prev)
 
         comparisons.append(

@@ -29,7 +29,7 @@ _VOID_TAGS = frozenset(
 class HtmlNode:
     """Lightweight DOM node supporting CSS-class, tag, id, and attribute queries."""
 
-    __slots__ = ("tag", "attrs", "children", "text_chunks", "parent")
+    __slots__ = ("tag", "attrs", "children", "parent")
 
     def __init__(
         self,
@@ -102,6 +102,62 @@ class HtmlNode:
         if val is not None:
             return val
         return parse_ron_price(self.text())
+
+    def has_ancestor(
+        self,
+        predicate: Callable[[HtmlNode], bool],
+        stop_at: Optional[HtmlNode] = None,
+    ) -> bool:
+        """Return True if any ancestor before `stop_at` satisfies `predicate`."""
+        cur = self.parent
+        while cur is not None and cur is not stop_at:
+            if predicate(cur):
+                return True
+            cur = cur.parent
+        return False
+
+    def find_innermost_price_node(
+        self,
+        currency_words: tuple[str, ...] = ("lei", "ron"),
+    ) -> Optional[HtmlNode]:
+        """
+        Find the innermost non-old-price descendant containing a currency label and digit,
+        avoiding pre-order matching on outer card containers that wrap titles or installments.
+        """
+        price_tags = ("span", "div", "p", "strong", "b")
+
+        def _is_old_price_node(node: HtmlNode) -> bool:
+            if node.tag in ("s", "del"):
+                return True
+            cls_blob = " ".join(node.classes).lower()
+            return any(
+                tok in cls_blob
+                for tok in ("old", "line-through", "was", "pret_vechi", "regular_price", "rrp")
+            )
+
+        def _looks_like_price(node: HtmlNode) -> bool:
+            if _is_old_price_node(node) or node.has_ancestor(_is_old_price_node, stop_at=self):
+                return False
+            txt = node.text().lower()
+            if not txt or txt.lstrip().startswith((",", ".")):
+                return False
+            return any(w in txt for w in currency_words) and any(ch.isdigit() for ch in txt)
+
+        candidates = self.find_all(tag=price_tags, predicate=_looks_like_price)
+        innermost: list[HtmlNode] = []
+        for cand in candidates:
+            has_price_child = cand.find(tag=price_tags, predicate=_looks_like_price) is not None
+            if not has_price_child:
+                innermost.append(cand)
+
+        if not innermost:
+            return None
+
+        for cand in innermost:
+            txt = cand.text().lower()
+            if not any(term in txt for term in ("rate", "rata", "lunar")):
+                return cand
+        return innermost[0]
 
     def matches(
         self,
