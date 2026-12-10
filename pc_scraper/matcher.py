@@ -57,14 +57,15 @@ def normalize_hardware_text(text: str) -> str:
     """Normalize product titles & tokens for reliable PC component matching."""
     if not text:
         return ""
+    # Strip trademark symbols & quotes BEFORE NFKD decomposition (otherwise '™' decomposes to 'TM', turning 'RTX™' into 'rtxtm')
+    cleaned = text
+    for sym in ("™", "®", "©", '"', "'", "„", "”"):
+        cleaned = cleaned.replace(sym, " ")
+
     # Strip diacritics (ăâîșț -> aaist)
-    decomposed = unicodedata.normalize("NFKD", text)
+    decomposed = unicodedata.normalize("NFKD", cleaned)
     ascii_text = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     s = ascii_text.lower()
-
-    # Strip trademark symbols & quotes
-    for sym in ("™", "®", "©", '"', "'", "„", "”"):
-        s = s.replace(sym, " ")
 
     # Standardize common hardware compounds
     s = re.sub(r"\bwi[\s\-]?fi\b", "wifi", s)

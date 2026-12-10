@@ -75,33 +75,33 @@ class TestPriceParsing(unittest.TestCase):
 class TestHardwareMatcher(unittest.TestCase):
     def test_filters_prebuilt_pcs_and_wrong_variants(self) -> None:
         specs, global_excl = load_catalog()
-        gpu_spec = next(s for s in specs if s.id == "gpu-asus-dual-rtx-4070-super-evo-oc-12gb")
+        gpu_spec = next(s for s in specs if s.id == "gpu-asus-dual-rtx-3060-oc-12gb")
 
         candidates = [
             RawListing(
                 site="emag",
-                title="Sistem Desktop PC Gaming cu ASUS Dual GeForce RTX 4070 SUPER 12GB",
-                price_ron=7999.99,
+                title="Sistem Desktop PC Gaming cu ASUS Dual GeForce RTX 3060 12GB",
+                price_ron=5999.99,
                 url="https://www.emag.ro/sistem/pd/1",
             ),
             RawListing(
                 site="emag",
-                title="Placa video ASUS Dual GeForce RTX 4070 Ti SUPER OC 16GB GDDR6X",
-                price_ron=4299.99,
-                url="https://www.emag.ro/4070ti/pd/2",
+                title="Placa video ASUS Dual GeForce RTX 3060 Ti OC 8GB GDDR6",
+                price_ron=2499.99,
+                url="https://www.emag.ro/3060ti/pd/2",
             ),
             RawListing(
                 site="emag",
-                title="Placa video ASUS Dual GeForce RTX™ 4070 SUPER EVO OC, 12GB GDDR6X, 192-bit",
-                price_ron=3299.99,
-                url="https://www.emag.ro/4070s/pd/3",
+                title="Placa video ASUS Dual GeForce® RTX™ 3060 OC V2, 12GB GDDR6, 192-bit",
+                price_ron=2699.99,
+                url="https://www.emag.ro/3060/pd/3",
             ),
         ]
 
         best, score = select_best_listing(gpu_spec, candidates, global_excl)
         self.assertIsNotNone(best)
         assert best is not None
-        self.assertEqual(best.price_ron, 3299.99)
+        self.assertEqual(best.price_ron, 2699.99)
         self.assertGreater(score, 80.0)
 
     def test_matches_1024gb_synonym_for_1tb_ssd(self) -> None:

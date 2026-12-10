@@ -1,0 +1,2 @@
+Set WshShell = CreateObject("WScript.Shell")
+WshShell.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""C:\Users\seb\Desktop\proiect_web-scraping\web_scraping_proiect\run_hourly.ps1""", 0, True

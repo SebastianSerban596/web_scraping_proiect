@@ -175,15 +175,16 @@
       "max_price_ron": 14000
     },
     {
-      "id": "gpu-asus-dual-rtx-4070-super-evo-oc-12gb",
+      "id": "gpu-asus-dual-rtx-3060-oc-12gb",
       "category": "gpus",
-      "name": "ASUS Dual GeForce RTX 4070 SUPER EVO OC 12GB",
-      "search_query": "ASUS Dual RTX 4070 SUPER EVO OC 12GB",
-      "fallback_queries": ["ASUS RTX 4070 SUPER 12GB", "RTX 4070 SUPER 12GB"],
-      "required_tokens": ["asus", "dual", "4070", "super", "12gb"],
-      "excluded_tokens": ["4070 ti", "16gb"],
-      "min_price_ron": 2200,
-      "max_price_ron": 12000
+      "name": "ASUS Dual GeForce RTX 3060 V2 OC 12GB",
+      "search_query": "ASUS Dual GeForce RTX 3060 12GB",
+      "fallback_queries": ["ASUS RTX 3060 12GB", "GeForce RTX 3060 12GB"],
+      "required_tokens": ["asus", "dual", "rtx", "3060", "12gb"],
+      "preferred_tokens": ["oc", "v2"],
+      "excluded_tokens": ["3060 ti", "3060ti", "8gb", "4060", "5060"],
+      "min_price_ron": 900,
+      "max_price_ron": 6000
     },
     {
       "id": "gpu-nvidia-geforce-rtx-5060-ti-16gb",
@@ -337,16 +338,16 @@
       "max_price_ron": 4500
     },
     {
-      "id": "ram-corsair-dominator-titanium-rgb-64gb-ddr5-6600-cl32",
+      "id": "ram-corsair-dominator-titanium-rgb-64gb-ddr5-cl32",
       "category": "ram_sticks",
-      "name": "Corsair Dominator Titanium RGB 64GB (2x32GB) DDR5-6600 CL32",
-      "search_query": "Corsair Dominator Titanium 64GB DDR5 6600",
-      "fallback_queries": ["Corsair Dominator Titanium 64GB"],
-      "required_tokens": ["corsair", "dominator", "titanium", "64gb", "6600"],
-      "preferred_tokens": ["cl32"],
-      "excluded_tokens": ["32gb", "48gb", "96gb", "1x32gb"],
-      "min_price_ron": 900,
-      "max_price_ron": 6500
+      "name": "Corsair Dominator Titanium RGB 64GB (2x32GB) DDR5 CL32",
+      "search_query": "Corsair Dominator Titanium 64GB DDR5",
+      "fallback_queries": ["Corsair Dominator Titanium RGB 64GB"],
+      "required_tokens": ["corsair", "dominator", "titanium", "rgb", "64gb"],
+      "preferred_tokens": ["cl32", "6600", "6400"],
+      "excluded_tokens": ["32gb", "48gb", "96gb", "1x32gb", "ddr4", "sodimm"],
+      "min_price_ron": 1500,
+      "max_price_ron": 12000
     },
     {
       "id": "ram-corsair-vengeance-lpx-32gb-ddr4-3200-cl16",
@@ -545,15 +546,15 @@
       "max_price_ron": 4500
     },
     {
-      "id": "ssd-crucial-p3-plus-1tb",
+      "id": "ssd-crucial-p3-plus-2tb",
       "category": "ssds",
-      "name": "Crucial P3 Plus 1TB PCIe 4.0 NVMe M.2",
-      "search_query": "Crucial P3 Plus 1TB",
-      "fallback_queries": ["Crucial P3 Plus"],
-      "required_tokens": ["crucial", "p3", "plus", "1tb"],
-      "excluded_tokens": ["2tb", "4tb", "500gb", "512gb"],
-      "min_price_ron": 200,
-      "max_price_ron": 4500
+      "name": "Crucial P3 Plus 2TB PCIe 4.0 NVMe M.2",
+      "search_query": "Crucial P3 Plus 2TB",
+      "fallback_queries": ["Crucial P3 Plus", "CT2000P3PSSD8"],
+      "required_tokens": ["crucial", "p3", "plus", "2tb"],
+      "excluded_tokens": ["1tb", "4tb", "500gb", "512gb"],
+      "min_price_ron": 350,
+      "max_price_ron": 5500
     },
     {
       "id": "ssd-kingston-nv3-1tb",
@@ -567,14 +568,14 @@
       "max_price_ron": 4500
     },
     {
-      "id": "ssd-crucial-t700-2tb",
+      "id": "ssd-crucial-t710-2tb",
       "category": "ssds",
-      "name": "Crucial T700 2TB PCIe 5.0 NVMe M.2",
-      "search_query": "Crucial T700 2TB",
-      "fallback_queries": ["Crucial T700"],
-      "required_tokens": ["crucial", "t700", "2tb"],
-      "excluded_tokens": ["1tb", "4tb", "t500", "t705"],
-      "min_price_ron": 800,
+      "name": "Crucial T710 2TB PCIe 5.0 NVMe M.2",
+      "search_query": "Crucial T710 2TB",
+      "fallback_queries": ["Crucial T710"],
+      "required_tokens": ["crucial", "t710", "2tb"],
+      "excluded_tokens": ["1tb", "4tb", "t500", "t700", "t705"],
+      "min_price_ron": 700,
       "max_price_ron": 6500
     },
     {
